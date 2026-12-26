@@ -1,58 +1,43 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# ObiCRM - Умная CRM на базе AI
 
-## About Laravel
+ObiCRM — это современная, гибкая и мощная CRM-система, разработанная на фреймворке Laravel. Её ключевая особенность — глубокая интеграция с AI-агентами, что позволяет автоматизировать рутинные задачи, анализировать данные и помогать в принятии решений. Система спроектирована с фокусом на масштабируемость и простоту использования.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Ключевые возможности
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **🧠 Интеграция с AI-агентами:** Система имеет встроенную базу знаний и архитектуру, готовую для подключения AI-помощников для автоматизации работы.
+- **🔄 Автоматические обновления:** ObiCRM может автоматически проверять наличие новых версий в Git-репозитории и устанавливать их, минимизируя участие пользователя.
+- **👥 Управление клиентами:** Ведение базы клиентов, история взаимодействий и сегментация.
+- **📦 Управление заказами и услугами:** Полный цикл ведения заказа, от создания до завершения.
+- **📚 База Знаний:** Централизованное хранилище информации о проекте, доступное как для разработчиков, так и для AI.
+- **🔌 REST API:** Готовый API для интеграции с любыми сторонними сервисами и приложениями.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Документация
 
-## Learning Laravel
+Вся документация по проекту находится в директории [`/docs`](./docs). Она разделена на несколько частей для удобства использования:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **[README.md](./README.md)** (этот файл) - общее описание проекта.
+- **[База Знаний](./docs/kb/knowledge_base.md)** - техническое описание модулей и сущностей системы для AI-агентов и разработчиков.
+- **[Документация по REST API](./docs/api/)** - интерактивная документация, сгенерированная с помощью OpenAPI (Swagger).
+- **[Руководство по установке](./docs/ru/installation.md)** - пошаговая инструкция по развёртыванию CRM.
+- **[Начало работы](./docs/ru/getting_started.md)** - руководство по первым шагам в системе.
+- **[Руководство по обновлению](./docs/ru/updating.md)** - как обновлять приложение до последней версии.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Быстрый старт
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Для установки системы следуйте **[Руководству по установке](./docs/ru/installation.md)**.
+2. После установки ознакомьтесь с руководством **[Начало работы](./docs/ru/getting_started.md)**, чтобы быстро освоить основные функции.
 
-## Agentic Development
+## Участие в разработке
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Мы приветствуем любой вклад в развитие проекта. Если вы хотите предложить улучшение или исправить ошибку, пожалуйста, создайте Pull Request. Для получения дополнительной информации свяжитесь с владельцем репозитория.
 
-```bash
-composer require laravel/boost --dev
+## Авторство и Лицензия
 
-php artisan boost:install
-```
+**Автор:** Балтаг Андрей Васильевич
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Проект ObiCRM распространяется под лицензией **MIT**. Ознакомьтесь с полным текстом лицензии в файле [LICENSE](./LICENSE).
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+*Этот README был сгенерирован и поддерживается AI-ассистентом.*
