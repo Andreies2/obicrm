@@ -1,6 +1,6 @@
 <div id="update-banner" class="fixed bottom-0 right-0 mb-4 mr-4 z-50 bg-blue-500 text-white p-4 rounded-lg shadow-lg" style="display: none;">
     <div class="flex items-center justify-between">
-        <div>
+        <div id="update-banner-text">
             <p class="font-bold">Доступно новое обновление!</p>
             <p>Чтобы система работала стабильно, рекомендуется установить его.</p>
         </div>
