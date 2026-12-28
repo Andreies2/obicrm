@@ -8,4 +8,9 @@ use Modules\Counterparties\Filament\Resources\OwnCompanyResource;
 class CreateOwnCompany extends CreateRecord
 {
     protected static string $resource = OwnCompanyResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
 }

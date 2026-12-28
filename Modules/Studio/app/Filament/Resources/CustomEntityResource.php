@@ -16,6 +16,7 @@ class CustomEntityResource extends Resource
     protected static ?string $model = CustomEntity::class;
     protected static ?string $navigationIcon = 'heroicon-o-wrench-screwdriver';
     protected static ?string $navigationGroup = 'Администрирование';
+    protected static bool $shouldRegisterNavigation = false;
     protected static ?string $navigationLabel = 'Конструктор объектов и полей';
     protected static ?string $modelLabel = 'Объект (сущность)';
     protected static ?string $pluralModelLabel = 'Объекты и поля';

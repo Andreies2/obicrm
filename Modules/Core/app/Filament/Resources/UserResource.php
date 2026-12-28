@@ -18,6 +18,7 @@ class UserResource extends Resource
     protected static ?string $model = User::class;
     protected static ?string $navigationIcon = 'heroicon-o-users';
     protected static ?string $navigationGroup = 'Администрирование';
+    protected static bool $shouldRegisterNavigation = false;
     protected static ?string $navigationLabel = 'Пользователи и портал';
     protected static ?string $modelLabel = 'Пользователь';
     protected static ?string $pluralModelLabel = 'Пользователи';

@@ -9,6 +9,7 @@ class CustomEntity extends Model
 {
     protected $fillable = [
         'code',
+        'entity_type',
         'label_singular',
         'label_plural',
         'icon',
@@ -16,6 +17,9 @@ class CustomEntity extends Model
         'show_in_menu',
         'show_in_portal',
         'api_enabled',
+        'has_stream',
+        'default_sort_field',
+        'default_sort_direction',
         'sort_order',
     ];
 
@@ -26,6 +30,7 @@ class CustomEntity extends Model
             'show_in_menu' => 'boolean',
             'show_in_portal' => 'boolean',
             'api_enabled' => 'boolean',
+            'has_stream' => 'boolean',
         ];
     }
 

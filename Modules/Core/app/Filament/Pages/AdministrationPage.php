@@ -13,43 +13,142 @@ class AdministrationPage extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
     protected static ?string $navigationGroup = 'Администрирование';
+    protected static bool $shouldRegisterNavigation = false;
     protected static ?string $navigationLabel = 'Панель администрирования';
     protected static ?string $title = 'Администрирование ObiCRM';
     protected static ?int $navigationSort = 1;
 
     protected static string $view = 'core::filament.pages.administration';
 
+    public static function defaultMenuItems(): array
+    {
+        return [
+            ['group' => 'Справочники и клиенты', 'label' => 'Контрагенты', 'visible' => true],
+            ['group' => 'Справочники и клиенты', 'label' => 'Наши организации', 'visible' => true],
+            ['group' => 'Автопарк и телематика', 'label' => 'Транспортные средства', 'visible' => true],
+            ['group' => 'Автопарк и телематика', 'label' => 'Карта автопарка', 'visible' => true],
+            ['group' => 'Автопарк и телематика', 'label' => 'Серверы телематики', 'visible' => true],
+            ['group' => 'Склад и оборудование', 'label' => 'Склады', 'visible' => true],
+            ['group' => 'Склад и оборудование', 'label' => 'Номенклатура и услуги', 'visible' => true],
+            ['group' => 'Склад и оборудование', 'label' => 'Серийные номера (СКЗИ / ТО)', 'visible' => true],
+            ['group' => 'Склад и оборудование', 'label' => 'Складские документы', 'visible' => true],
+            ['group' => 'Заявки и работы', 'label' => 'Заявки и наряды', 'visible' => true],
+            ['group' => 'Заявки и работы', 'label' => 'Бонусы сотрудников', 'visible' => true],
+            ['group' => 'Биллинг и 1С', 'label' => 'Счета на оплату', 'visible' => true],
+            ['group' => 'Биллинг и 1С', 'label' => 'Тарифы мониторинга', 'visible' => true],
+            ['group' => 'Биллинг и 1С', 'label' => 'Подписки ТС', 'visible' => true],
+            ['group' => 'AI Agent RU', 'label' => 'AI-агенты', 'visible' => true],
+            ['group' => 'AI Agent RU', 'label' => 'База знаний ИИ', 'visible' => true],
+            ['group' => 'AI Agent RU', 'label' => 'Журнал диалогов AI', 'visible' => true],
+            ['group' => 'MCP-сервер', 'label' => 'Точки подключения MCP', 'visible' => true],
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         return [
             Action::make('system_settings')
-                ->label('Системные настройки')
+                ->label('Настройки системы и интерфейса')
                 ->icon('heroicon-o-adjustments-horizontal')
                 ->color('gray')
+                ->modalWidth('4xl')
                 ->form([
-                    Forms\Components\TextInput::make('crm_name')
-                        ->label('Название системы')
-                        ->default(fn () => SystemSetting::getValue('crm_name', 'ObiCRM'))
-                        ->required(),
-                    Forms\Components\TextInput::make('portal_url')
-                        ->label('Адрес клиентского портала')
-                        ->default(fn () => SystemSetting::getValue('portal_url', '/portal'))
-                        ->required(),
-                    Forms\Components\Toggle::make('portal_registration')
-                        ->label('Разрешить самостоятельную регистрацию в портале')
-                        ->default(fn () => (bool) SystemSetting::getValue('portal_registration', false)),
-                    Forms\Components\TextInput::make('ai_provider')
-                        ->label('Основной ИИ-провайдер (GigaChat / YandexGPT)')
-                        ->default(fn () => SystemSetting::getValue('ai_provider', 'GigaChat')),
-                    Forms\Components\TextInput::make('mcp_endpoint')
-                        ->label('MCP Endpoint URL')
-                        ->default(fn () => SystemSetting::getValue('mcp_endpoint', '/api/v1/mcp')),
+                    Forms\Components\Tabs::make('settings_tabs')->tabs([
+                        Forms\Components\Tabs\Tab::make('Общие')->schema([
+                            Forms\Components\TextInput::make('crm_name')
+                                ->label('Название системы')
+                                ->default(fn () => SystemSetting::getValue('crm_name', 'ObiCRM'))
+                                ->required(),
+                            Forms\Components\TextInput::make('footer_text')
+                                ->label('Текст в нижней части экрана (подвал)')
+                                ->default(fn () => SystemSetting::getValue('footer_text', '© ObiCRM — Управление автопарком и бизнесом')),
+                            Forms\Components\TextInput::make('portal_url')
+                                ->label('Адрес клиентского портала')
+                                ->default(fn () => SystemSetting::getValue('portal_url', '/portal'))
+                                ->required(),
+                            Forms\Components\Toggle::make('portal_registration')
+                                ->label('Разрешить самостоятельную регистрацию в портале')
+                                ->default(fn () => (bool) SystemSetting::getValue('portal_registration', false)),
+                        ])->columns(2),
+
+                        Forms\Components\Tabs\Tab::make('Логотип и страница входа')->schema([
+                            Forms\Components\FileUpload::make('brand_logo')
+                                ->label('Логотип приложения (в шапке и на входе)')
+                                ->image()
+                                ->directory('branding')
+                                ->default(fn () => SystemSetting::getValue('brand_logo')),
+                            Forms\Components\FileUpload::make('brand_favicon')
+                                ->label('Иконка вкладки браузера (Favicon)')
+                                ->image()
+                                ->directory('branding')
+                                ->default(fn () => SystemSetting::getValue('brand_favicon')),
+                            Forms\Components\TextInput::make('brand_logo_height')
+                                ->label('Высота логотипа (например: 2.5rem или 40px)')
+                                ->default(fn () => SystemSetting::getValue('brand_logo_height', '2.25rem')),
+                            Forms\Components\FileUpload::make('login_bg_image')
+                                ->label('Фоновое изображение страницы авторизации')
+                                ->image()
+                                ->directory('branding')
+                                ->default(fn () => SystemSetting::getValue('login_bg_image')),
+                        ])->columns(2),
+                        Forms\Components\Tabs\Tab::make('Темы и боковое меню')->schema([
+                            Forms\Components\Select::make('theme_color')
+                                ->label('Основной цвет темы')
+                                ->options([
+                                    'amber' => 'Янтарный (Amber — по умолчанию)',
+                                    'blue' => 'Синий корпоративный (Blue)',
+                                    'emerald' => 'Изумрудный (Emerald)',
+                                    'indigo' => 'Индиго (Indigo)',
+                                    'rose' => 'Рубиновый (Rose)',
+                                    'slate' => 'Графитовый строгий (Slate)',
+                                ])
+                                ->default(fn () => SystemSetting::getValue('theme_color', 'amber'))
+                                ->required(),
+                            Forms\Components\Select::make('sidebar_style')
+                                ->label('Тип навигационного меню')
+                                ->options([
+                                    'collapsible' => 'Левое боковое сворачиваемое (по умолчанию)',
+                                    'fully_collapsible' => 'Левое боковое полностью скрываемое',
+                                    'fixed' => 'Левое боковое фиксированное',
+                                    'top_navigation' => 'Верхнее горизонтальное меню (как в EspoCRM)',
+                                ])
+                                ->default(fn () => SystemSetting::getValue('sidebar_style', 'collapsible'))
+                                ->required(),
+                            Forms\Components\TextInput::make('sidebar_width')
+                                ->label('Ширина бокового меню (например: 18rem или 280px)')
+                                ->default(fn () => SystemSetting::getValue('sidebar_width', '18rem')),
+                            Forms\Components\Textarea::make('custom_css')
+                                ->label('Пользовательские стили (Custom CSS)')
+                                ->placeholder('.fi-sidebar { border-right: 1px solid #e5e7eb; }')
+                                ->rows(4)
+                                ->columnSpanFull()
+                                ->default(fn () => SystemSetting::getValue('custom_css', '')),
+                        ])->columns(2),
+
+                        Forms\Components\Tabs\Tab::make('Конструктор пунктов меню')->schema([
+                            Forms\Components\Repeater::make('menu_builder')
+                                ->label('Порядок, группировка и видимость разделов (перетаскивайте для сортировки)')
+                                ->schema([
+                                    Forms\Components\TextInput::make('group')->label('Группа меню')->required(),
+                                    Forms\Components\TextInput::make('label')->label('Название пункта')->disabled()->dehydrated(),
+                                    Forms\Components\Toggle::make('visible')->label('Показывать')->default(true)->inline(false),
+                                ])
+                                ->columns(3)
+                                ->addable(false)
+                                ->deletable(false)
+                                ->reorderable()
+                                ->default(function () {
+                                    $saved = SystemSetting::getValue('menu_builder');
+                                    return is_string($saved) ? (json_decode($saved, true) ?: self::defaultMenuItems()) : self::defaultMenuItems();
+                                }),
+                        ]),
+                    ]),
                 ])
                 ->action(function (array $data): void {
                     foreach ($data as $k => $v) {
                         SystemSetting::setValue($k, $v);
                     }
-                    Notification::make()->title('Системные настройки сохранены')->success()->send();
+                    Notification::make()->title('Настройки системы и интерфейса сохранены')->success()->send();
                 }),
 
             Action::make('clear_cache')

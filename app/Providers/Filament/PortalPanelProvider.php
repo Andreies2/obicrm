@@ -87,6 +87,7 @@ class PortalPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->renderHook(\Filament\View\PanelsRenderHook::FOOTER, fn (): string => \Illuminate\Support\Facades\Blade::render('@include(\'core::components.realtime-listener\')'))
             ->authMiddleware([
                 Authenticate::class,
                 SwitchTenantDatabase::class,

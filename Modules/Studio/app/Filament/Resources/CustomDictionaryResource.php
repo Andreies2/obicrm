@@ -15,6 +15,7 @@ class CustomDictionaryResource extends Resource
     protected static ?string $model = CustomDictionary::class;
     protected static ?string $navigationIcon = 'heroicon-o-list-bullet';
     protected static ?string $navigationGroup = 'Администрирование';
+    protected static bool $shouldRegisterNavigation = false;
     protected static ?string $navigationLabel = 'Справочники списков';
     protected static ?string $modelLabel = 'Справочник';
     protected static ?string $pluralModelLabel = 'Справочники списков';

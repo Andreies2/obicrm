@@ -12,7 +12,7 @@
         "dedoc/scramble": "^0.13.55",
         "filament/filament": "^3.2",
         "laravel/framework": "^13.17",
-        "laravel/reverb": "^1.15",
+        "laravel/reverb": "*",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "nwidart/laravel-modules": "^13.7",

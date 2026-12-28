@@ -16,7 +16,7 @@ use Modules\Counterparties\Models\OwnCompany;
 class InvoiceResource extends Resource
 {
     protected static ?string $model = Invoice::class;
-    protected static ?string $navigationIcon = 'heroicon-o-document-currency-rub';
+    protected static ?string $navigationIcon = 'heroicon-o-banknotes';
     protected static ?string $navigationGroup = 'Биллинг и 1С';
     protected static ?string $navigationLabel = 'Счета на оплату';
     protected static ?string $modelLabel = 'Счёт на оплату';
