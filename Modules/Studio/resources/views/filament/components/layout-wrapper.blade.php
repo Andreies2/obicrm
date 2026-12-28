@@ -1,0 +1,1 @@
+@if ($getRecord()) @livewire('studio::visual-layout-manager', ['entityCode' => $getRecord()->code], key('vlm-' . $getRecord()->code)) @endif

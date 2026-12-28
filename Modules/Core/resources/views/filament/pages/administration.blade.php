@@ -16,6 +16,16 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ \Modules\Telematics\Filament\Resources\TelematicsAccountResource::getUrl() }}" class="text-primary-600 hover:underline font-medium">
+                        &bull; Серверы телематики (ГЛОНАССSoft / Wialon)
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ \Modules\Core\Filament\Pages\DatabaseBackupPage::getUrl() }}" class="text-primary-600 hover:underline font-medium">
+                        &bull; Резервное копирование и импорт базы данных
+                    </a>
+                </li>
+                <li>
                     <button type="button" wire:click="mountAction('clear_cache')" class="text-amber-600 hover:underline">
                         &bull; Очистить кэш приложения и шаблонов
                     </button>
@@ -67,9 +77,12 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ url('/admin/shield/roles') }}" class="text-primary-600 hover:underline">
-                        &bull; Роли и матрица прав доступа (Shield)
+                    <a href="{{ \Modules\Core\Filament\Resources\TeamResource::getUrl('index') }}" class="text-primary-600 hover:underline font-medium">
+                        &bull; Группы — Управление группами
                     </a>
+                </li>
+                <li>
+                    <a href="{{ \Modules\Core\Filament\Resources\RoleResource::getUrl('index') }}" class="text-primary-600 hover:underline font-medium">&bull; Роли — Управление ролями и матрица прав доступа</a>
                 </li>
                 <li>
                     <a href="{{ \Modules\AiAgents\Filament\Resources\AiAgentResource::getUrl('index') }}" class="text-primary-600 hover:underline">

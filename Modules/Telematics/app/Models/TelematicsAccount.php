@@ -8,21 +8,25 @@ class TelematicsAccount extends Model
 {
     protected $fillable = [
         'name',
-        'provider',
-        'api_url',
+        'driver',
+        'server_url',
         'login',
-        'password_or_token',
+        'password',
+        'api_token',
+        'poll_interval_minutes',
+        'auto_create_vehicles',
         'is_active',
-        'last_synced_at',
-        'last_error',
+        'last_sync_at',
+        'last_sync_status',
     ];
 
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
-            'last_synced_at' => 'datetime',
-            'password_or_token' => 'encrypted',
+            'auto_create_vehicles' => 'boolean',
+            'poll_interval_minutes' => 'integer',
+            'last_sync_at' => 'datetime',
         ];
     }
 }

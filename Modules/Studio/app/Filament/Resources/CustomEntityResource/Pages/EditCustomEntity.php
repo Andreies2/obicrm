@@ -1,11 +1,20 @@
 <?php
+
 namespace Modules\Studio\Filament\Resources\CustomEntityResource\Pages;
-use Filament\Actions;
+
 use Filament\Resources\Pages\EditRecord;
 use Modules\Studio\Filament\Resources\CustomEntityResource;
-class EditCustomEntity extends EditRecord { protected static string $resource = CustomEntityResource::class; protected function getHeaderActions(): array { return [Actions\DeleteAction::make()]; } 
-    protected function getRedirectUrl(): string
+use Modules\Studio\Services\EntityFieldSyncService;
+
+class EditCustomEntity extends EditRecord
+{
+    protected static string $resource = CustomEntityResource::class;
+
+    public function mount(int|string $record): void
     {
-        return $this->getResource()::getUrl('index');
+        parent::mount($record);
+        if ($this->record && ! empty($this->record->code)) {
+            EntityFieldSyncService::syncEntity($this->record->code);
+        }
     }
 }

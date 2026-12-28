@@ -34,6 +34,19 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        try {
+            if (\Illuminate\Support\Facades\DB::getDriverName() === 'sqlite') {
+                $pdo = \Illuminate\Support\Facades\DB::connection()->getPdo();
+                $pdo->sqliteCreateFunction('LIKE', function ($pattern, $value) {
+                    if ($value === null || $pattern === null) {
+                        return false;
+                    }
+                    $regex = '/^' . str_replace(array('%', '_'), array('.*', '.'), preg_quote((string) $pattern, '/')) . '$/iu';
+                    return preg_match($regex, (string) $value) === 1;
+                }, 2);
+            }
+        } catch (\Throwable) {
+        }
         CreateRecord::disableCreateAnother();
 
         \Filament\Tables\Table::configureUsing(function (\Filament\Tables\Table $table): void {
@@ -45,7 +58,32 @@ class AppServiceProvider extends ServiceProvider
                 ->persistSearchInSession();
         });
 
-        TextInput::configureUsing(fn (TextInput $c) => $c->extraInputAttributes(['spellcheck' => 'true', 'lang' => 'ru']));
+        \Modules\Billing\Models\Invoice::saved(function ($invoice): void {
+            if ($invoice->company) {
+                \Modules\Billing\Services\GlonasssoftBillingService::syncCompanyLockByInvoices($invoice->company);
+            }
+        });
+
+        TextInput::configureUsing(function (TextInput $c): void {
+            $c->extraInputAttributes(['spellcheck' => 'true', 'lang' => 'ru'])
+                ->suffixAction(
+                    Action::make('proofread_input')
+                        ->label('Проверить орфографию')
+                        ->icon('heroicon-o-check-badge')
+                        ->visible(fn () => ! $c->isDisabled() && ! $c->isPassword() && ! $c->isNumeric())
+                        ->action(function (Set $set, $state) use ($c): void {
+                            $res = SpellcheckService::proofread((string) $state);
+                            if ($res['ok']) {
+                                $set($c->getName(), $res['corrected']);
+                                Notification::make()
+                                    ->title('Орфография проверена')
+                                    ->body($res['notes'])
+                                    ->success()
+                                    ->send();
+                            }
+                        })
+                );
+        });
 
         Textarea::configureUsing(function (Textarea $c): void {
             $c->extraInputAttributes(['spellcheck' => 'true', 'lang' => 'ru'])
@@ -73,9 +111,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Livewire::component('aiagents::ai-assistant-widget', AiAssistantWidget::class);
+        Livewire::component('warehouse::topbar-barcode-scanner', \Modules\Warehouse\Livewire\TopbarBarcodeScanner::class);
+        Livewire::component('studio::visual-layout-manager', \Modules\Studio\Livewire\VisualLayoutManager::class);
+        Livewire::component('communications::topbar-notifications-bell', \Modules\Communications\Livewire\TopbarNotificationsBell::class);
 
         $models = [
             Order::class,
+            \Modules\Communications\Models\InternalMessage::class,
             Invoice::class,
             Vehicle::class,
             Product::class,

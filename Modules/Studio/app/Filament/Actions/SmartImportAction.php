@@ -13,7 +13,7 @@ class SmartImportAction
     public static function make(string $entityCode, string $entityLabel, string $modelClass): Action
     {
         return Action::make('smart_import')
-            ->label('Импорт CSV')
+            ->label('Импорт Excel / CSV')
             ->icon('heroicon-o-arrow-up-tray')
             ->color('gray')
             ->modalWidth('4xl')
@@ -21,19 +21,20 @@ class SmartImportAction
             ->modalDescription('Загрузите CSV-файл (UTF-8 или Windows-1251 из Excel/1С). Если в файле есть новые колонки, которых ещё нет в сущности, система предложит создать их автоматически — вы сможете отредактировать их названия и типы перед импортом.')
             ->form([
                 Forms\Components\FileUpload::make('csv_file')
-                    ->label('Файл CSV (.csv / .txt с разделителем ; или ,)')
+                    ->label('Файл Excel (.xlsx) или CSV (.csv / .txt)')
                     ->disk('local')
+                    ->maxSize(65536)
                     ->directory('imports')
-                    ->acceptedFileTypes(['text/csv', 'text/plain', '.csv', '.txt'])
+                    ->acceptedFileTypes(['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv', 'text/plain', '.xlsx', '.csv', '.txt'])
                     ->live()
-                    ->afterStateUpdated(function ($state, Forms\Set $set) use ($entityCode, $modelClass): void {
+                    ->afterStateUpdated(function ($state, Forms\Set $set) use ($entityCode, $modelClass) {
                         if (! $state) {
                             return;
                         }
                         $file = is_array($state) ? reset($state) : $state;
                         $path = is_object($file) && method_exists($file, 'getRealPath') ? $file->getRealPath() : null;
                         if ($path && file_exists($path)) {
-                            $parsed = SmartEntityImportService::parseCsv(file_get_contents($path));
+                            $parsed = SmartEntityImportService::parseFile($path, method_exists($file, 'getClientOriginalName') ? $file->getClientOriginalName() : null);
                             $mapping = SmartEntityImportService::analyzeHeaders($entityCode, $modelClass, $parsed['headers']);
                             $set('columns_mapping', $mapping);
                         }
@@ -62,17 +63,17 @@ class SmartImportAction
                                 'boolean' => 'Флажок Да/Нет',
                             ])
                             ->default('text')
-                            ->disabled(fn (Forms\Get $get) => ! $get('is_new'))
+                            
                             ->dehydrated(),
                         Forms\Components\Toggle::make('create_field')
                             ->label(fn (Forms\Get $get) => $get('is_new') ? 'Создать новое поле в CRM' : 'Уже есть в CRM')
-                            ->disabled(fn (Forms\Get $get) => ! $get('is_new'))
+                            
                             ->dehydrated()
                             ->inline(false),
                         Forms\Components\Toggle::make('show_in_list')
                             ->label('В списке')
                             ->default(true)
-                            ->disabled(fn (Forms\Get $get) => ! $get('is_new'))
+                            
                             ->dehydrated()
                             ->inline(false),
                         Forms\Components\Hidden::make('target'),
@@ -85,15 +86,15 @@ class SmartImportAction
                     ->visible(fn (Forms\Get $get) => ! empty($get('columns_mapping'))),
             ])
             ->modalSubmitActionLabel('Запустить импорт и создать поля')
-            ->action(function (array $data) use ($entityCode, $entityLabel, $modelClass): void {
+            ->action(function (array $data) use ($entityCode, $entityLabel, $modelClass) {
                 $path = $data['csv_file'] ?? null;
                 if (! $path || ! Storage::disk('local')->exists($path)) {
                     Notification::make()->title('Файл импорта не найден')->danger()->send();
                     return;
                 }
 
-                $raw = Storage::disk('local')->get($path);
-                $parsed = SmartEntityImportService::parseCsv($raw);
+                $fullPath = Storage::disk('local')->path($path);
+                $parsed = SmartEntityImportService::parseFile($fullPath, $path);
                 $mapping = $data['columns_mapping'] ?? SmartEntityImportService::analyzeHeaders($entityCode, $modelClass, $parsed['headers']);
 
                 $result = SmartEntityImportService::executeImport($entityCode, $entityLabel, $modelClass, $parsed['rows'], $mapping);
@@ -106,6 +107,8 @@ class SmartImportAction
                         : 'Новые поля не требовались.')
                     ->success()
                     ->send();
+
+                return redirect(request()->header('Referer') ?: url()->current());
             });
     }
 }

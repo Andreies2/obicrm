@@ -23,6 +23,7 @@ class AdministrationPage extends Page
     public static function defaultMenuItems(): array
     {
         return [
+            ['group' => 'Справочники и клиенты', 'label' => 'Контрагенты ГЛОНАССSoft', 'visible' => true],
             ['group' => 'Справочники и клиенты', 'label' => 'Контрагенты', 'visible' => true],
             ['group' => 'Справочники и клиенты', 'label' => 'Наши организации', 'visible' => true],
             ['group' => 'Автопарк и телематика', 'label' => 'Транспортные средства', 'visible' => true],
@@ -36,12 +37,14 @@ class AdministrationPage extends Page
             ['group' => 'Заявки и работы', 'label' => 'Заявки и наряды', 'visible' => true],
             ['group' => 'Заявки и работы', 'label' => 'Бонусы сотрудников', 'visible' => true],
             ['group' => 'Биллинг и 1С', 'label' => 'Банк и выписки 1С', 'visible' => true],
+            ['group' => 'Биллинг и 1С', 'label' => 'Учёт абонплаты ГЛОНАССSoft', 'visible' => true],
             ['group' => 'Биллинг и 1С', 'label' => 'Счета на оплату', 'visible' => true],
             ['group' => 'Биллинг и 1С', 'label' => 'Тарифы мониторинга', 'visible' => true],
             ['group' => 'Биллинг и 1С', 'label' => 'Подписки ТС', 'visible' => true],
             ['group' => 'AI Agent RU', 'label' => 'AI-агенты', 'visible' => true],
             ['group' => 'AI Agent RU', 'label' => 'База знаний ИИ', 'visible' => true],
             ['group' => 'AI Agent RU', 'label' => 'Журнал диалогов AI', 'visible' => true],
+            ['group' => 'Коммуникации', 'label' => 'Чаты', 'visible' => true],
             ['group' => 'Коммуникации', 'label' => 'Каналы связи и боты', 'visible' => true],
             ['group' => 'Коммуникации', 'label' => 'Входящие и диалоги', 'visible' => true],
             ['group' => 'MCP-сервер', 'label' => 'Точки подключения MCP', 'visible' => true],

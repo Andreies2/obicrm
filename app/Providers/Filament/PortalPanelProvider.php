@@ -26,6 +26,7 @@ class PortalPanelProvider extends PanelProvider
     {
         return $panel
             ->id('portal')
+            ->profile()
             ->path('portal')
             ->brandName('ObiCRM Портал')
             ->login()
