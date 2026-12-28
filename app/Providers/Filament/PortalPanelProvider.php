@@ -33,6 +33,7 @@ class PortalPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->sidebarCollapsibleOnDesktop()
+            ->font('Inter')
             ->colors([
                 'primary' => Color::Amber,
             ])

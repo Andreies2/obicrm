@@ -14,6 +14,7 @@ use Modules\AiAgents\Services\McpToolRegistry;
 
 class McpEndpointResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = McpEndpoint::class;
     protected static ?string $navigationIcon = 'heroicon-o-server-stack';
     protected static ?string $navigationGroup = 'MCP-сервер';

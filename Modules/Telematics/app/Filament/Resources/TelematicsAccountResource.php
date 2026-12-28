@@ -15,6 +15,7 @@ use Throwable;
 
 class TelematicsAccountResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = TelematicsAccount::class;
     protected static ?string $navigationIcon = 'heroicon-o-rss';
     protected static ?string $navigationGroup = 'Автопарк и телематика';

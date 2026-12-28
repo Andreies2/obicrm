@@ -12,6 +12,7 @@ use Modules\Billing\Models\Tariff;
 
 class TariffResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Tariff::class;
     protected static ?string $navigationIcon = 'heroicon-o-tag';
     protected static ?string $navigationGroup = 'Биллинг и 1С';

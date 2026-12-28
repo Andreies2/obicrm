@@ -12,6 +12,8 @@ class ListVehicles extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()];
+        return [\Modules\Studio\Filament\Actions\SmartImportAction::make('vehicle', 'Транспортные средства', \Modules\Fleet\Models\Vehicle::class),
+            \Modules\Studio\Filament\Actions\SmartExportAction::make('vehicle', 'Транспортные средства', \Modules\Fleet\Models\Vehicle::class),
+            Actions\CreateAction::make()];
     }
 }

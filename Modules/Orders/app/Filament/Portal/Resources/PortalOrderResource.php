@@ -16,6 +16,7 @@ use Modules\Studio\Services\StudioSchemaBuilder;
 
 class PortalOrderResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Order::class;
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
     protected static ?string $navigationLabel = 'Мои заявки';

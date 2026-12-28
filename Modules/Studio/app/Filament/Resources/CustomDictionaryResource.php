@@ -12,6 +12,7 @@ use Modules\Studio\Models\CustomDictionary;
 
 class CustomDictionaryResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = CustomDictionary::class;
     protected static ?string $navigationIcon = 'heroicon-o-list-bullet';
     protected static ?string $navigationGroup = 'Администрирование';

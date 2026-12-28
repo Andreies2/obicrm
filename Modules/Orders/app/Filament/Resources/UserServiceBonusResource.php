@@ -12,6 +12,7 @@ use Modules\Orders\Models\UserServiceBonus;
 
 class UserServiceBonusResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = UserServiceBonus::class;
     protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
     protected static ?string $navigationGroup = 'Заявки и работы';

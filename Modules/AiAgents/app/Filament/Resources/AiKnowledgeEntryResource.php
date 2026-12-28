@@ -12,6 +12,7 @@ use Modules\AiAgents\Models\AiKnowledgeEntry;
 
 class AiKnowledgeEntryResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = AiKnowledgeEntry::class;
     protected static ?string $navigationIcon = 'heroicon-o-book-open';
     protected static ?string $navigationGroup = 'AI Agent RU';

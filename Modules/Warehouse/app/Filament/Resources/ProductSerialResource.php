@@ -12,6 +12,7 @@ use Modules\Warehouse\Models\ProductSerial;
 
 class ProductSerialResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = ProductSerial::class;
     protected static ?string $navigationIcon = 'heroicon-o-qr-code';
     protected static ?string $navigationGroup = 'Склад и оборудование';

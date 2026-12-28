@@ -15,6 +15,7 @@ use Modules\Billing\Models\Invoice;
 
 class PortalInvoiceResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Invoice::class;
     protected static ?string $navigationIcon = 'heroicon-o-banknotes';
     protected static ?string $navigationLabel = 'Мои счета (1С)';

@@ -13,6 +13,7 @@ use Modules\Studio\Services\StudioSchemaBuilder;
 
 class PortalVehicleResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Vehicle::class;
     protected static ?string $navigationIcon = 'heroicon-o-truck';
     protected static ?string $navigationLabel = 'Мой автопарк';

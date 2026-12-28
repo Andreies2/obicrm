@@ -15,6 +15,7 @@ use Modules\AiAgents\Services\AiAgentEngineService;
 
 class AiAgentResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = AiAgent::class;
     protected static ?string $navigationIcon = 'heroicon-o-cpu-chip';
     protected static ?string $navigationGroup = 'AI Agent RU';

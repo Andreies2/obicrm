@@ -12,6 +12,7 @@ use Modules\Billing\Models\VehicleSubscription;
 
 class VehicleSubscriptionResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = VehicleSubscription::class;
     protected static ?string $navigationIcon = 'heroicon-o-signal';
     protected static ?string $navigationGroup = 'Биллинг и 1С';

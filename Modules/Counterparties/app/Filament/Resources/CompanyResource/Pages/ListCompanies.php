@@ -12,6 +12,8 @@ class ListCompanies extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()];
+        return [\Modules\Studio\Filament\Actions\SmartImportAction::make('company', 'Контрагенты', \Modules\Counterparties\Models\Company::class),
+            \Modules\Studio\Filament\Actions\SmartExportAction::make('company', 'Контрагенты', \Modules\Counterparties\Models\Company::class),
+            Actions\CreateAction::make()];
     }
 }

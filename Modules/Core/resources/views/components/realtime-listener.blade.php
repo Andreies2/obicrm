@@ -9,35 +9,57 @@
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
     const wsUrl = `${protocol}://${host}:${port}/app/${appKey}?protocol=7&client=js&version=8.4.0&flash=false`;
 
+    let lastAppliedTick = null;
+    let wsConnected = false;
+
     const entityNames = {
         Order: 'Заявка / Наряд',
         Invoice: 'Счёт на оплату',
         Vehicle: 'Транспортное средство',
+        Product: 'Номенклатура',
+        ProductType: 'Тип позиции',
         ProductSerial: 'Серийный номер (СКЗИ / ТО)',
+        StockDocument: 'Складской документ',
         Company: 'Контрагент',
         AiAgent: 'AI-агент',
         McpEndpoint: 'Точка подключения MCP'
     };
 
-    function refreshAllLivewire() {
-        if (!window.Livewire) return;
-        window.Livewire.all().forEach(function (component) {
+    function applyRealtimeUpdate(data) {
+        if (window.Livewire) {
             try {
-                component.$refresh();
+                window.Livewire.dispatch('$refresh');
             } catch (e) {}
-        });
+            window.Livewire.all().forEach(function (component) {
+                try {
+                    if (typeof component.$refresh === 'function') {
+                        component.$refresh();
+                    }
+                } catch (e) {}
+            });
+        }
+
+        if (window.FilamentNotification && data && data.entity) {
+            const title = (entityNames[data.entity] || data.entity) + (data.label ? ': ' + data.label : '');
+            new window.FilamentNotification()
+                .title(title)
+                .body('Обновлено в реальном времени')
+                .info()
+                .duration(3000)
+                .send();
+        }
     }
 
-    function connect() {
+    function connectWebSocket() {
         let socket;
         try {
             socket = new WebSocket(wsUrl);
         } catch (e) {
-            setTimeout(connect, 5000);
             return;
         }
 
         socket.onopen = function () {
+            wsConnected = true;
             socket.send(JSON.stringify({
                 event: 'pusher:subscribe',
                 data: { auth: '', channel: 'obicrm.realtime' }
@@ -53,29 +75,39 @@
                 }
                 if (payload.event === 'record.updated') {
                     const data = typeof payload.data === 'string' ? JSON.parse(payload.data) : payload.data;
-                    refreshAllLivewire();
-
-                    if (window.FilamentNotification) {
-                        const title = (entityNames[data.entity] || data.entity) + ': ' + (data.label || '');
-                        new window.FilamentNotification()
-                            .title(title)
-                            .body('Данные обновлены в реальном времени')
-                            .info()
-                            .duration(3000)
-                            .send();
-                    }
+                    applyRealtimeUpdate(data);
                 }
             } catch (e) {}
         };
 
         socket.onclose = function () {
-            setTimeout(connect, 3000);
+            wsConnected = false;
+            setTimeout(connectWebSocket, 4000);
         };
     }
 
-    document.addEventListener('DOMContentLoaded', connect);
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-        connect();
+    setInterval(function () {
+        if (wsConnected || document.hidden) return;
+        fetch('/realtime/pulse', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (!data || typeof data.tick === 'undefined') return;
+                if (lastAppliedTick === null) {
+                    lastAppliedTick = data.tick;
+                    return;
+                }
+                if (data.tick > lastAppliedTick) {
+                    lastAppliedTick = data.tick;
+                    applyRealtimeUpdate(data);
+                }
+            })
+            .catch(function () {});
+    }, 1500);
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', connectWebSocket);
+    } else {
+        connectWebSocket();
     }
 })();
 </script>

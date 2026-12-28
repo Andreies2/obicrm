@@ -13,6 +13,7 @@ use Modules\Studio\Services\StudioSchemaBuilder;
 
 class VehicleResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Vehicle::class;
     protected static ?string $navigationIcon = 'heroicon-o-truck';
     protected static ?string $navigationGroup = 'Автопарк и телематика';

@@ -62,3 +62,5 @@ Route::get('/send-test-message/{userId}/{message}', function ($userId, $message)
     NewChatMessage::dispatch($message, $userId);
     return "Сообщение '{$message}' отправлено пользователю с ID {$userId}";
 });
+
+Route::get('/realtime/pulse', fn () => response()->json(\Illuminate\Support\Facades\Cache::get('obicrm_realtime_last', ['tick' => 0])));

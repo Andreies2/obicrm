@@ -10,6 +10,7 @@ use Modules\AiAgents\Models\AiDialogLog;
 
 class AiDialogLogResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = AiDialogLog::class;
     protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
     protected static ?string $navigationGroup = 'AI Agent RU';

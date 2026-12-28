@@ -72,6 +72,7 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-cog-6-tooth')
                     ->visible(fn (): bool => auth()->user()?->hasRole('super_admin') ?? true),
             ])
+            ->font('Inter')
             ->colors([
                 'primary' => $primaryColor,
             ]);
@@ -96,6 +97,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: base_path('Modules/Warehouse/app/Filament/Resources'), for: 'Modules\\Warehouse\\Filament\\Resources')
             ->discoverResources(in: base_path('Modules/Orders/app/Filament/Resources'), for: 'Modules\\Orders\\Filament\\Resources')
             ->discoverResources(in: base_path('Modules/Billing/app/Filament/Resources'), for: 'Modules\\Billing\\Filament\\Resources')
+            ->discoverResources(in: base_path('Modules/Communications/app/Filament/Resources'), for: 'Modules\\Communications\\Filament\\Resources')
             ->discoverResources(in: base_path('Modules/Telematics/app/Filament/Resources'), for: 'Modules\\Telematics\\Filament\\Resources')
             ->discoverResources(in: base_path('Modules/AiAgents/app/Filament/Resources'), for: 'Modules\\AiAgents\\Filament\\Resources')
             ->discoverResources(in: base_path('Modules/Analytics/app/Filament/Resources'), for: 'Modules\\Analytics\\Filament\\Resources')

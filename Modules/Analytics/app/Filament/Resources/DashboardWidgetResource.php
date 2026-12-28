@@ -12,6 +12,7 @@ use Modules\Analytics\Models\DashboardWidget;
 
 class DashboardWidgetResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = DashboardWidget::class;
     protected static ?string $navigationIcon = 'heroicon-o-chart-bar-square';
     protected static ?string $navigationGroup = 'Администрирование';

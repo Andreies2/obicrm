@@ -14,6 +14,7 @@ use Modules\Studio\Services\StudioSchemaBuilder;
 
 class CompanyResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Company::class;
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
     protected static ?string $navigationGroup = 'Справочники и клиенты';

@@ -12,6 +12,7 @@ use Modules\Warehouse\Models\Warehouse;
 
 class WarehouseResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Warehouse::class;
     protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
     protected static ?string $navigationGroup = 'Склад и оборудование';

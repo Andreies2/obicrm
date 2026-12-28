@@ -15,6 +15,7 @@ use Modules\Counterparties\Models\OwnCompany;
 
 class InvoiceResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Invoice::class;
     protected static ?string $navigationIcon = 'heroicon-o-banknotes';
     protected static ?string $navigationGroup = 'Биллинг и 1С';

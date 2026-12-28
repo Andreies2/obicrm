@@ -15,6 +15,7 @@ use Modules\Warehouse\Models\Product;
 
 class OrderResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = Order::class;
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-check';
     protected static ?string $navigationGroup = 'Заявки и работы';

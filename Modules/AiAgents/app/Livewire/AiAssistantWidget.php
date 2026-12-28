@@ -6,19 +6,23 @@ use Livewire\Component;
 use Modules\AiAgents\Models\AiAgent;
 use Modules\AiAgents\Models\AiKnowledgeEntry;
 use Modules\AiAgents\Services\AiAgentEngineService;
+use Modules\Core\Services\SpellcheckService;
 
 class AiAssistantWidget extends Component
 {
     public bool $isOpen = false;
-    public string $activeTab = 'chat'; // chat | train
+    public string $activeTab = 'chat';
     public string $message = '';
     public array $history = [];
 
-    // Поля вкладки «Обучение»
     public string $trainTopic = '';
     public string $trainQuestion = '';
     public string $trainAnswer = '';
     public ?string $trainNotice = null;
+
+    public string $spellSource = '';
+    public string $spellResult = '';
+    public ?string $spellNotice = null;
 
     public function mount(): void
     {
@@ -27,7 +31,7 @@ class AiAssistantWidget extends Component
         $this->history = [
             [
                 'role' => 'assistant',
-                'text' => "Привет! Я {$agentName}. Помогу по заявкам, контрагентам, автопарку, складам и блокам СКЗИ.",
+                'text' => "Привет! Я {$agentName}. Помогу по заявкам, контрагентам, автопарку, складам, СКЗИ и проверю орфографию текста.",
             ],
         ];
     }
@@ -41,6 +45,7 @@ class AiAssistantWidget extends Component
     {
         $this->activeTab = $tab;
         $this->trainNotice = null;
+        $this->spellNotice = null;
     }
 
     public function sendMessage(): void
@@ -63,10 +68,7 @@ class AiAssistantWidget extends Component
         }
 
         $result = AiAgentEngineService::ask($agent, $text, 'widget');
-        $this->history[] = [
-            'role' => 'assistant',
-            'text' => $result['reply'],
-        ];
+        $this->history[] = ['role' => 'assistant', 'text' => $result['reply']];
     }
 
     public function saveTraining(): void
@@ -90,6 +92,18 @@ class AiAssistantWidget extends Component
         $this->trainQuestion = '';
         $this->trainAnswer = '';
         $this->trainNotice = 'Знание сохранено в базу ИИ и сразу учитывается в ответах.';
+    }
+
+    public function runSpellcheck(): void
+    {
+        $res = SpellcheckService::proofread($this->spellSource);
+        if (! $res['ok']) {
+            $this->spellNotice = $res['notes'];
+            return;
+        }
+
+        $this->spellResult = $res['corrected'];
+        $this->spellNotice = $res['notes'];
     }
 
     public function getActiveAgent(): ?AiAgent

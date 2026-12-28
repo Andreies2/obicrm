@@ -14,6 +14,7 @@ use Modules\Studio\Services\StudioSchemaBuilder;
 
 class CustomEntityRecordResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = CustomEntityRecord::class;
     protected static ?string $navigationIcon = 'heroicon-o-squares-plus';
     protected static ?string $navigationGroup = 'Справочники и клиенты';

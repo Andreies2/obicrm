@@ -13,6 +13,7 @@ use Modules\Warehouse\Models\StockDocument;
 
 class StockDocumentResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = StockDocument::class;
     protected static ?string $navigationIcon = 'heroicon-o-document-duplicate';
     protected static ?string $navigationGroup = 'Склад и оборудование';

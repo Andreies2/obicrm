@@ -12,6 +12,7 @@ use Modules\Counterparties\Models\OwnCompany;
 
 class OwnCompanyResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
     protected static ?string $model = OwnCompany::class;
     protected static ?string $navigationIcon = 'heroicon-o-briefcase';
     protected static ?string $navigationGroup = 'Справочники и клиенты';
