@@ -1,1 +1,141 @@
-<?php\n\nnamespace App\\Http\\Controllers;\n\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Support\\Facades\\Auth;\nuse Illuminate\\Support\\Facades\\Hash;\nuse Illuminate\Support\\Facades\\Validator;\nuse App\\Models\\User;\nuse App\\Models\\Tenant;\nuse Illuminate\\Auth\\Events\\Registered;\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Artisan;\nuse Illuminate\\Support\\Facades\\Config;\n\nclass AuthController extends Controller\n{\n    /**\n     * Показать форму регистрации.\n     */\n    public function showRegistrationForm()\n    {\n        return view(\'auth.register\');\n    }\n\n    /**\n     * Обработать запрос на регистрацию.\n     */\n    public function register(Request $request)\n    {\n        $validator = Validator::make($request->all(), [\n            \'name\' => [\'required\', \'string\', \'max:255\'],\n            \'email\' => [\'required\', \'string\', \'email\', \'max:255\', \'unique:users\'],\n            \'password\' => [\'required\', \'string\', \'min:8\', \'confirmed\'],\n        ]);\n\n        if ($validator->fails()) {\n            return redirect(\'register\')\n                        ->withErrors($validator)\n                        ->withInput();\n        }\n\n        // Создаем пользователя в основной базе данных\n        $user = User::create([\n            \'name\' => $request->name,\n            \'email\' => $request->email,\n            \'password\' => Hash::make($request->password),\n        ]);\n\n        // Создаем запись о тенанте\n        $tenant_db_name = \'tenant_\' . $user->id;\n        $tenant = Tenant::create([\n            \'user_id\' => $user->id,\n            \'name\' => $request->name . \' Team\',\n            \'database\' => $tenant_db_name,\n        ]);\n\n        // Создаем новую базу данных для тенанта\n        DB::statement(\"CREATE DATABASE {$tenant_db_name}\");\n\n        // Настраиваем и переключаемся на соединение с базой данных тенанта\n        $this->switchToTenantDatabase($tenant_db_name);\n\n        // Выполняем миграции для тенанта\n        Artisan::call(\'migrate\', [\n            \'--database\' => \'tenant\',\n            \'--path\' => \'database/migrations/tenant\',\n        ]);\n\n        // Возвращаемся к основной базе данных\n        $this->switchToMainDatabase();\n\n        event(new Registered($user));\n\n        Auth::login($user);\n\n        return redirect(\'/email/verify\');\n    }\n    \n    /**\n     * Показать форму входа.\n     */\n    public function showLoginForm()\n    {\n        return view(\'auth.login\');\n    }\n\n    /**\n     * Обработать запрос на вход.\n     */\n    public function login(Request $request)\n    {\n        $credentials = $request->validate([\n            \'email\' => [\'required\', \'email\'],\n            \'password\' => [\'required\'],\n        ]);\n\n        if (Auth::attempt($credentials)) {\n            $request->session()->regenerate();\n\n            return redirect()->intended(\'/\');\n        }\n\n        return back()->withErrors([\n            \'email\' => \'Предоставленные учетные данные неверны.\',\n        ])->onlyInput(\'email\');\n    }\n\n    /**\n     * Выйти из системы.\n     */\n    public function logout(Request $request)\n    {\n        Auth::logout();\n\n        $request->session()->invalidate();\n\n        $request->session()->regenerateToken();\n\n        return redirect(\'/\');\n    }\n\n    /**\n     * Переключиться на базу данных тенанта.\n     */\n    private function switchToTenantDatabase($dbName)\n    {\n        DB::purge(\'tenant\');\n        Config::set(\'database.connections.tenant.database\', $dbName);\n        DB::reconnect(\'tenant\');\n    }\n\n    /**\n     * Переключиться на основную базу данных.\n     */\n    private function switchToMainDatabase()\n    {\n        DB::purge(\'mysql\');\n        DB::reconnect(\'mysql\');\n    }\n}\n
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use App\Models\User;
+use App\Models\Tenant;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Config;
+
+class AuthController extends Controller
+{
+    /**
+     * РџРѕРєР°Р·Р°С‚СЊ С„РѕСЂРјСѓ СЂРµРіРёСЃС‚СЂР°С†РёРё.
+     */
+    public function showRegistrationForm()
+    {
+        return view('auth.register');
+    }
+
+    /**
+     * РћР±СЂР°Р±РѕС‚Р°С‚СЊ Р·Р°РїСЂРѕСЃ РЅР° СЂРµРіРёСЃС‚СЂР°С†РёСЋ.
+     */
+    public function register(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if ($validator->fails()) {
+            return redirect('register')
+                        ->withErrors($validator)
+                        ->withInput();
+        }
+
+        // РЎРѕР·РґР°РµРј РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ РІ РѕСЃРЅРѕРІРЅРѕР№ Р±Р°Р·Рµ РґР°РЅРЅС‹С…
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+        ]);
+
+        // РЎРѕР·РґР°РµРј Р·Р°РїРёСЃСЊ Рѕ С‚РµРЅР°РЅС‚Рµ
+        $tenant_db_name = 'tenant_' . $user->id;
+        $tenant = Tenant::create([
+            'user_id' => $user->id,
+            'name' => $request->name . ' Team',
+            'database' => $tenant_db_name,
+        ]);
+
+        // РЎРѕР·РґР°РµРј РЅРѕРІСѓСЋ Р±Р°Р·Сѓ РґР°РЅРЅС‹С… РґР»СЏ С‚РµРЅР°РЅС‚Р°
+        DB::statement("CREATE DATABASE {$tenant_db_name}");
+
+        // РќР°СЃС‚СЂР°РёРІР°РµРј Рё РїРµСЂРµРєР»СЋС‡Р°РµРјСЃСЏ РЅР° СЃРѕРµРґРёРЅРµРЅРёРµ СЃ Р±Р°Р·РѕР№ РґР°РЅРЅС‹С… С‚РµРЅР°РЅС‚Р°
+        $this->switchToTenantDatabase($tenant_db_name);
+
+        // Р’С‹РїРѕР»РЅСЏРµРј РјРёРіСЂР°С†РёРё РґР»СЏ С‚РµРЅР°РЅС‚Р°
+        Artisan::call('migrate', [
+            '--database' => 'tenant',
+            '--path' => 'database/migrations/tenant',
+        ]);
+
+        // Р’РѕР·РІСЂР°С‰Р°РµРјСЃСЏ Рє РѕСЃРЅРѕРІРЅРѕР№ Р±Р°Р·Рµ РґР°РЅРЅС‹С…
+        $this->switchToMainDatabase();
+
+        event(new Registered($user));
+
+        Auth::login($user);
+
+        return redirect('/email/verify');
+    }
+    
+    /**
+     * РџРѕРєР°Р·Р°С‚СЊ С„РѕСЂРјСѓ РІС…РѕРґР°.
+     */
+    public function showLoginForm()
+    {
+        return view('auth.login');
+    }
+
+    /**
+     * РћР±СЂР°Р±РѕС‚Р°С‚СЊ Р·Р°РїСЂРѕСЃ РЅР° РІС…РѕРґ.
+     */
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
+
+            return redirect()->intended('/');
+        }
+
+        return back()->withErrors([
+            'email' => 'РџСЂРµРґРѕСЃС‚Р°РІР»РµРЅРЅС‹Рµ СѓС‡РµС‚РЅС‹Рµ РґР°РЅРЅС‹Рµ РЅРµРІРµСЂРЅС‹.',
+        ])->onlyInput('email');
+    }
+
+    /**
+     * Р’С‹Р№С‚Рё РёР· СЃРёСЃС‚РµРјС‹.
+     */
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+
+        $request->session()->regenerateToken();
+
+        return redirect('/');
+    }
+
+    /**
+     * РџРµСЂРµРєР»СЋС‡РёС‚СЊСЃСЏ РЅР° Р±Р°Р·Сѓ РґР°РЅРЅС‹С… С‚РµРЅР°РЅС‚Р°.
+     */
+    private function switchToTenantDatabase($dbName)
+    {
+        DB::purge('tenant');
+        Config::set('database.connections.tenant.database', $dbName);
+        DB::reconnect('tenant');
+    }
+
+    /**
+     * РџРµСЂРµРєР»СЋС‡РёС‚СЊСЃСЏ РЅР° РѕСЃРЅРѕРІРЅСѓСЋ Р±Р°Р·Сѓ РґР°РЅРЅС‹С….
+     */
+    private function switchToMainDatabase()
+    {
+        DB::purge('mysql');
+        DB::reconnect('mysql');
+    }
+}
