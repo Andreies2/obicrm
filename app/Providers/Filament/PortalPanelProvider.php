@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\SwitchTenantDatabase;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -16,8 +17,8 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class PortalPanelProvider extends PanelProvider
 {
@@ -26,18 +27,45 @@ class PortalPanelProvider extends PanelProvider
         return $panel
             ->id('portal')
             ->path('portal')
+            ->brandName('ObiCRM Портал')
+            ->login()
+            ->profile()
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
+            ->sidebarCollapsibleOnDesktop()
             ->colors([
                 'primary' => Color::Amber,
             ])
             ->discoverResources(in: app_path('Filament/Portal/Resources'), for: 'App\\Filament\\Portal\\Resources')
             ->discoverPages(in: app_path('Filament/Portal/Pages'), for: 'App\\Filament\\Portal\\Pages')
+            ->discoverWidgets(in: app_path('Filament/Portal/Widgets'), for: 'App\\Filament\\Portal\\Widgets')
+            ->tap(function (Panel $panel): void {
+                $modulesPath = base_path('Modules');
+                if (! is_dir($modulesPath)) {
+                    return;
+                }
+
+                foreach (scandir($modulesPath) as $module) {
+                    if ($module === '.' || $module === '..') {
+                        continue;
+                    }
+
+                    if (is_dir($resources = "{$modulesPath}/{$module}/app/Filament/Portal/Resources")) {
+                        $panel->discoverResources(in: $resources, for: "Modules\\{$module}\\Filament\\Portal\\Resources");
+                    }
+                    if (is_dir($pages = "{$modulesPath}/{$module}/app/Filament/Portal/Pages")) {
+                        $panel->discoverPages(in: $pages, for: "Modules\\{$module}\\Filament\\Portal\\Pages");
+                    }
+                    if (is_dir($widgets = "{$modulesPath}/{$module}/app/Filament/Portal/Widgets")) {
+                        $panel->discoverWidgets(in: $widgets, for: "Modules\\{$module}\\Filament\\Portal\\Widgets");
+                    }
+                }
+            })
             ->pages([
                 Pages\Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Portal/Widgets'), for: 'App\\Filament\\Portal\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
-                Widgets\FilamentInfoWidget::class,
             ])
             ->renderHook(
                 'panels::body.end',
@@ -61,6 +89,7 @@ class PortalPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                SwitchTenantDatabase::class,
             ]);
     }
 }

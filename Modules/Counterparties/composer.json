@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/counterparties",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Counterparties\\": "app/",
+            "Modules\\Counterparties\\Database\\Factories\\": "database/factories/",
+            "Modules\\Counterparties\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Counterparties\\Tests\\": "tests/"
+        }
+    }
+}

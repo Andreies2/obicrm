@@ -1,0 +1,11 @@
+{
+    "name": "AiAgents",
+    "alias": "aiagents",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AiAgents\\Providers\\AiAgentsServiceProvider"
+    ],
+    "files": []
+}

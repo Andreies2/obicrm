@@ -1,0 +1,11 @@
+{
+    "name": "Telematics",
+    "alias": "telematics",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Telematics\\Providers\\TelematicsServiceProvider"
+    ],
+    "files": []
+}

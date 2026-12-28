@@ -2,8 +2,8 @@
 
 namespace App\Providers\Filament;
 
-use Filament\Http\Middleware\Authenticate;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -17,8 +17,8 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -28,19 +28,45 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->brandName('ObiCRM')
             ->login()
+            ->profile()
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
+            ->sidebarCollapsibleOnDesktop()
             ->colors([
                 'primary' => Color::Amber,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
+            ->tap(function (Panel $panel): void {
+                $modulesPath = base_path('Modules');
+                if (! is_dir($modulesPath)) {
+                    return;
+                }
+
+                foreach (scandir($modulesPath) as $module) {
+                    if ($module === '.' || $module === '..') {
+                        continue;
+                    }
+
+                    if (is_dir($resources = "{$modulesPath}/{$module}/app/Filament/Resources")) {
+                        $panel->discoverResources(in: $resources, for: "Modules\\{$module}\\Filament\\Resources");
+                    }
+                    if (is_dir($pages = "{$modulesPath}/{$module}/app/Filament/Pages")) {
+                        $panel->discoverPages(in: $pages, for: "Modules\\{$module}\\Filament\\Pages");
+                    }
+                    if (is_dir($widgets = "{$modulesPath}/{$module}/app/Filament/Widgets")) {
+                        $panel->discoverWidgets(in: $widgets, for: "Modules\\{$module}\\Filament\\Widgets");
+                    }
+                }
+            })
             ->pages([
                 Pages\Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
-                Widgets\FilamentInfoWidget::class,
             ])
             ->renderHook(
                 'panels::body.end',

@@ -1,0 +1,14 @@
+{
+    "Core": true,
+    "Studio": true,
+    "Counterparties": true,
+    "Fleet": true,
+    "Warehouse": true,
+    "Orders": true,
+    "Billing": true,
+    "Telematics": true,
+    "Communications": true,
+    "Automation": true,
+    "AiAgents": true,
+    "Analytics": true
+}

@@ -1,0 +1,11 @@
+{
+    "name": "Counterparties",
+    "alias": "counterparties",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Counterparties\\Providers\\CounterpartiesServiceProvider"
+    ],
+    "files": []
+}
