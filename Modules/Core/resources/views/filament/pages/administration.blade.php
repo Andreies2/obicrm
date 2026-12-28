@@ -110,20 +110,27 @@
                         <div class="text-xs text-gray-500">Личный кабинет контрагентов: автопарк, заявки и счета 1С.</div>
                     </div>
                 </a>
-                <a href="{{ \Modules\Core\Filament\Resources\UserResource::getUrl(['tableFilters[user_type][value]' => 'client']) }}" class="px-5 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 flex items-start gap-3 transition">
+                <a href="{{ \Modules\Core\Filament\Resources\UserResource::getUrl('index', ['tableFilters[user_type][value]' => 'client']) }}" class="px-5 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 flex items-start gap-3 transition">
                     <x-heroicon-o-user-group class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                     <div>
                         <div class="font-medium text-sm">Пользователи портала</div>
                         <div class="text-xs text-gray-500">Учётные записи представителей контрагентов с привязкой к организации.</div>
                     </div>
                 </a>
-                <button type="button" wire:click="mountAction('system_settings')" class="w-full text-left px-5 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 flex items-start gap-3 transition">
+                <a href="{{ \Modules\AiAgents\Filament\Resources\AiAgentResource::getUrl() }}" class="px-5 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 flex items-start gap-3 transition">
                     <x-heroicon-o-cpu-chip class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                     <div>
-                        <div class="font-medium text-sm">AI Agent RU и MCP Endpoint</div>
-                        <div class="text-xs text-gray-500">Настройка GigaChat / YandexGPT и точки подключения MCP-инструментов.</div>
+                        <div class="font-medium text-sm">ИИ-агенты (GigaChat / YandexGPT)</div>
+                        <div class="text-xs text-gray-500">Управление ИИ-агентами, базой знаний и журналом диалогов.</div>
                     </div>
-                </button>
+                </a>
+                <a href="{{ \Modules\AiAgents\Filament\Resources\McpEndpointResource::getUrl() }}" class="px-5 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 flex items-start gap-3 transition">
+                    <x-heroicon-o-server-stack class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                    <div>
+                        <div class="font-medium text-sm">MCP-сервер (точки подключения)</div>
+                        <div class="text-xs text-gray-500">Настройка адресов подключения для ИИ-агентов и прав инструментов CRM.</div>
+                    </div>
+                </a>
             </div>
         </div>
     </div>
