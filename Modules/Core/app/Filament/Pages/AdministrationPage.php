@@ -26,6 +26,7 @@ class AdministrationPage extends Page
             ['group' => 'Справочники и клиенты', 'label' => 'Контрагенты ГЛОНАССSoft', 'visible' => true],
             ['group' => 'Справочники и клиенты', 'label' => 'Контрагенты', 'visible' => true],
             ['group' => 'Справочники и клиенты', 'label' => 'Наши организации', 'visible' => true],
+            ['group' => 'Автопарк и телематика', 'label' => 'Карты', 'visible' => true],
             ['group' => 'Автопарк и телематика', 'label' => 'Транспортные средства', 'visible' => true],
             ['group' => 'Автопарк и телематика', 'label' => 'Карта автопарка', 'visible' => true],
             ['group' => 'Автопарк и телематика', 'label' => 'Серверы телематики', 'visible' => true],

@@ -5,6 +5,7 @@ namespace Modules\Core\Filament\Resources;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -24,9 +25,9 @@ class UserResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema(array(
-            Forms\Components\Section::make('Профиль сотрудника и фото')->schema(array(
+            Forms\Components\Section::make('Основные данные сотрудника')->schema(array(
                 Forms\Components\FileUpload::make('avatar_url')
-                    ->label('Аватар сотрудника')
+                    ->label('Фото профиля (Аватар)')
                     ->image()
                     ->avatar()
                     ->imageEditor()
@@ -42,7 +43,7 @@ class UserResource extends Resource
 
                 Forms\Components\TextInput::make('position')
                     ->label('Должность')
-                    ->placeholder('Например: Инженер СКЗИ / Менеджер / Бухгалтер'),
+                    ->placeholder('Инженер СКЗИ / Менеджер / Диспетчер'),
 
                 Forms\Components\TextInput::make('email')
                     ->label('Email (Логин для входа)')
@@ -65,11 +66,12 @@ class UserResource extends Resource
                     ->searchable(),
 
                 Forms\Components\Select::make('roles')
-                    ->label('Роль в системе (Права доступа)')
+                    ->label('Роль в системе')
                     ->relationship('roles', 'name')
                     ->multiple()
                     ->preload()
-                    ->searchable(),
+                    ->searchable()
+                    ->columnSpanFull(),
             ))->columns(2),
 
             Forms\Components\Section::make('Доступ и пароль')->schema(array(
@@ -77,11 +79,41 @@ class UserResource extends Resource
                     ->label('Пароль')
                     ->password()
                     ->revealable()
+                    ->same('password_confirmation')
                     ->dehydrateStateUsing(fn ($state) => Hash::make($state))
                     ->dehydrated(fn ($state) => filled($state))
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->helperText('При редактировании оставьте пустым, если не нужно менять пароль.'),
-            )),
+                    ->helperText('Нажмите «Сгенерировать» справа или введите пароль вручную.')
+                    ->suffixAction(
+                        Forms\Components\Actions\Action::make('generate_password')
+                            ->label('Сгенерировать')
+                            ->icon('heroicon-o-sparkles')
+                            ->button()
+                            ->color('primary')
+                            ->action(function (Forms\Set $set): void {
+                                $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+                                $pass = '';
+                                for ($i = 0; $i < 12; $i++) {
+                                    $pass .= $chars[random_int(0, strlen($chars) - 1)];
+                                }
+                                $set('password', $pass);
+                                $set('password_confirmation', $pass);
+
+                                Notification::make()
+                                    ->title('Пароль сгенерирован')
+                                    ->body("Пароль: {$pass} (подставлен в оба поля)")
+                                    ->success()
+                                    ->send();
+                            })
+                    ),
+
+                Forms\Components\TextInput::make('password_confirmation')
+                    ->label('Подтвердить пароль')
+                    ->password()
+                    ->revealable()
+                    ->dehydrated(false)
+                    ->required(fn (string $operation): bool => $operation === 'create'),
+            ))->columns(2),
         ));
     }
 
@@ -107,21 +139,10 @@ class UserResource extends Resource
                     ->searchable()
                     ->copyable(),
 
-                Tables\Columns\TextColumn::make('phone')
-                    ->label('Телефон')
-                    ->searchable()
-                    ->placeholder('—'),
-
                 Tables\Columns\TextColumn::make('roles.name')
                     ->label('Роли')
                     ->badge()
                     ->color('primary'),
-
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Создан')
-                    ->dateTime('d.m.Y')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ))
             ->actions(array(
                 Tables\Actions\EditAction::make()->label('Изменить'),

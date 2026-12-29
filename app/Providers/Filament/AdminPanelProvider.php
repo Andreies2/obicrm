@@ -72,6 +72,7 @@ class AdminPanelProvider extends PanelProvider
             .fi-header { flex-wrap: wrap !important; gap: 0.75rem !important; } .fi-header-actions { flex-wrap: wrap !important; gap: 0.5rem !important; }
         </style>
         @include('partials.back-bar')
+        @livewire('global-alert-notifier')
         @livewire('warehouse::topbar-barcode-scanner') @livewire('communications::topbar-notifications-bell')"))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => Blade::render("@livewire('aiagents::ai-assistant-widget')"))
             ->navigation(fn (NavigationBuilder $builder) => MenuBuilderService::build($builder))

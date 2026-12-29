@@ -58,6 +58,25 @@ class AppServiceProvider extends ServiceProvider
                 ->persistSearchInSession();
         });
 
+        \Modules\Core\Models\SystemSetting::saved(function ($setting): void {
+            \Illuminate\Support\Facades\Cache::forget('obicrm_menu_builder_cfg');
+            \Illuminate\Support\Facades\Cache::forget("sys_setting_{$setting->key}");
+        });
+
+        \Modules\Studio\Models\CustomEntity::saved(function (): void {
+            \Illuminate\Support\Facades\Cache::forget('obicrm_custom_entities_menu');
+        });
+
+        \Modules\Communications\Models\StaffChatMessage::created(function ($msg): void {
+            if ($msg->recipient_id) {
+                \Illuminate\Support\Facades\Cache::forget("obicrm_unread_total_{$msg->recipient_id}");
+            }
+        });
+
+        \Modules\Counterparties\Models\Company::saved(fn () => \Illuminate\Support\Facades\Cache::forget('obicrm_stats_summary'));
+        \Modules\Fleet\Models\Vehicle::saved(fn () => \Illuminate\Support\Facades\Cache::forget('obicrm_stats_summary'));
+        \Modules\Billing\Models\GlonasssoftSubscription::saved(fn () => \Illuminate\Support\Facades\Cache::forget('obicrm_stats_summary'));
+
         \Modules\Billing\Models\Invoice::saved(function ($invoice): void {
             if ($invoice->company) {
                 \Modules\Billing\Services\GlonasssoftBillingService::syncCompanyLockByInvoices($invoice->company);

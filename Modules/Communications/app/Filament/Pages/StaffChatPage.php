@@ -4,64 +4,89 @@ namespace Modules\Communications\Filament\Pages;
 
 use App\Models\User;
 use Filament\Pages\Page;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Livewire\WithFileUploads;
-use Modules\Communications\Models\InternalMessage;
-use Modules\Orders\Models\Order;
+use Modules\Communications\Models\StaffChatGroup;
+use Modules\Communications\Models\StaffChatMessage;
 
 class StaffChatPage extends Page
 {
     use WithFileUploads;
 
-    protected static ?string $navigationIcon = 'heroicon-o-paper-airplane';
-    protected static ?string $navigationGroup = 'Коммуникации';
+    protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
     protected static ?string $navigationLabel = 'Чаты';
-    protected static ?string $title = 'Мессенджер команды';
-    protected static ?int $navigationSort = 5;
+    protected static ?string $title = 'Мессенджер';
+    protected static string $view = 'filament.pages.staff-chat-page';
 
-    protected static string $view = 'communications::filament.pages.staff-chat';
-
-    public ?int $selectedUserId = null;
-    public ?int $selectedOrderId = null;
     public string $search = '';
+    public string $chatMode = 'group'; // group | direct
+    public ?int $selectedGroupId = null;
+    public ?int $selectedUserId = null;
+
     public string $body = '';
     public $attachment = null;
 
+    public bool $showCreateGroupModal = false;
+    public string $newGroupName = '';
+    public array $newGroupMembers = array();
+
     public function mount(): void
     {
-        $this->pingPresence();
-        if (request()->filled('user')) {
-            $this->selectedUserId = (int) request()->query('user');
-            $this->markAsRead();
-        }
+        $meId = (int) auth()->id();
+        $general = StaffChatGroup::firstOrCreate(
+            array('is_general' => true),
+            array('name' => 'Общий чат компании', 'created_by' => $meId ?: 1)
+        );
+        $general->members()->syncWithoutDetaching(User::pluck('id')->all());
+
+        $this->chatMode = 'group';
+        $this->selectedGroupId = $general->id;
     }
 
-    public function pingPresence(): void
+    public function selectGroup(int $groupId): void
     {
-        $me = auth()->id();
-        if ($me) {
-            Cache::put("user_online_{$me}", true, now()->addSeconds(25));
-            Cache::forever("user_last_seen_{$me}", now()->timestamp);
-        }
+        $this->chatMode = 'group';
+        $this->selectedGroupId = $groupId;
+        $this->selectedUserId = null;
     }
 
-    public function updatedBody(): void
+    public function selectUser(int $userId): void
     {
-        $me = auth()->id();
-        if ($me) {
-            $peerKey = $this->selectedUserId ?? 'all';
-            Cache::put("chat_action_{$me}_{$peerKey}", 'typing', now()->addSeconds(4));
-        }
+        $this->chatMode = 'direct';
+        $this->selectedUserId = $userId;
+        $this->selectedGroupId = null;
+
+        StaffChatMessage::where('sender_id', $userId)
+            ->where('recipient_id', auth()->id())
+            ->whereNull('read_at')
+            ->update(array('read_at' => now()));
     }
 
-    public function updatedAttachment(): void
+    public function openCreateGroup(): void
     {
-        $me = auth()->id();
-        if ($me && $this->attachment) {
-            $peerKey = $this->selectedUserId ?? 'all';
-            Cache::put("chat_action_{$me}_{$peerKey}", 'uploading', now()->addSeconds(6));
+        $this->newGroupName = '';
+        $this->newGroupMembers = array();
+        $this->showCreateGroupModal = true;
+    }
+
+    public function createGroup(): void
+    {
+        $name = trim($this->newGroupName);
+        if ($name === '') {
+            return;
         }
+
+        $meId = (int) auth()->id();
+        $group = StaffChatGroup::create(array(
+            'name' => $name,
+            'created_by' => $meId,
+            'is_general' => false,
+        ));
+
+        $memberIds = array_unique(array_merge(array($meId), array_map('intval', $this->newGroupMembers)));
+        $group->members()->sync($memberIds);
+
+        $this->showCreateGroupModal = false;
+        $this->selectGroup($group->id);
     }
 
     public function removeAttachment(): void
@@ -69,15 +94,8 @@ class StaffChatPage extends Page
         $this->attachment = null;
     }
 
-    public function selectChannel(?int $userId): void
-    {
-        $this->selectedUserId = $userId;
-        $this->markAsRead();
-    }
-
     public function sendMessage(): void
     {
-        $this->pingPresence();
         $text = trim($this->body);
         if ($text === '' && ! $this->attachment) {
             return;
@@ -85,208 +103,78 @@ class StaffChatPage extends Page
 
         $attPath = null;
         $attName = null;
-        $attMime = null;
+        $attType = null;
 
         if ($this->attachment) {
-            $this->validate(array(
-                'attachment' => 'file|max:25600',
-            ));
             $attName = $this->attachment->getClientOriginalName();
-            $attMime = $this->attachment->getMimeType();
-            $attPath = $this->attachment->store('chat_files', 'public');
+            $mime = (string) $this->attachment->getMimeType();
+            $attType = str_starts_with($mime, 'image/') ? 'image' : 'file';
+            $attPath = $this->attachment->store('chat-attachments', 'public');
         }
 
-        InternalMessage::create(array(
+        StaffChatMessage::create(array(
             'sender_id' => auth()->id(),
-            'recipient_id' => $this->selectedUserId,
-            'order_id' => $this->selectedOrderId,
-            'body' => $text !== '' ? $text : ($attName ?? 'Файл'),
+            'recipient_id' => $this->chatMode === 'direct' ? $this->selectedUserId : null,
+            'group_id' => $this->chatMode === 'group' ? $this->selectedGroupId : null,
+            'body' => $text !== '' ? $text : null,
             'attachment_path' => $attPath,
             'attachment_name' => $attName,
-            'attachment_mime' => $attMime,
+            'attachment_type' => $attType,
         ));
-
-        $me = auth()->id();
-        $peerKey = $this->selectedUserId ?? 'all';
-        Cache::forget("chat_action_{$me}_{$peerKey}");
 
         $this->body = '';
         $this->attachment = null;
-        $this->selectedOrderId = null;
     }
 
-    public function markAsRead(): void
+    public function getGroupsProperty()
     {
-        $this->pingPresence();
-        $me = auth()->id();
-        if (! $me || $this->selectedUserId === null) {
-            return;
-        }
-
-        InternalMessage::where('sender_id', $this->selectedUserId)
-            ->where('recipient_id', $me)
-            ->whereNull('read_at')
-            ->update(array('read_at' => now()));
-    }
-
-    public function getPeerStatusProperty(): array
-    {
-        $me = (int) auth()->id();
-        if ($this->selectedUserId === null) {
-            $onlineCount = 0;
-            foreach (User::pluck('id') as $uid) {
-                if (Cache::has("user_online_{$uid}")) {
-                    $onlineCount++;
-                }
-            }
-            // Проверяем, печатает ли кто-то в общий чат
-            $typingUser = null;
-            foreach (User::where('id', '!=', $me)->get() as $u) {
-                $act = Cache::get("chat_action_{$u->id}_all");
-                if ($act) {
-                    $typingUser = $u->name . ($act === 'uploading' ? ' отправляет файл...' : ' печатает...');
-                    break;
-                }
-            }
-            if ($typingUser) {
-                return array('online' => true, 'action' => true, 'text' => $typingUser);
-            }
-            return array('online' => true, 'action' => false, 'text' => "корпоративный канал • в сети: {$onlineCount}");
-        }
-
-        $peerId = $this->selectedUserId;
-        $act = Cache::get("chat_action_{$peerId}_{$me}");
-        if ($act === 'uploading') {
-            return array('online' => true, 'action' => true, 'text' => 'отправляет файл...');
-        }
-        if ($act === 'typing') {
-            return array('online' => true, 'action' => true, 'text' => 'печатает...');
-        }
-
-        if (Cache::has("user_online_{$peerId}")) {
-            return array('online' => true, 'action' => false, 'text' => 'онлайн');
-        }
-
-        $lastSeenTs = Cache::get("user_last_seen_{$peerId}");
-        if ($lastSeenTs) {
-            $dt = Carbon::createFromTimestamp((int) $lastSeenTs)->timezone(config('app.timezone', 'Asia/Yekaterinburg'));
-            return array('online' => false, 'action' => false, 'text' => 'был(а) в сети ' . $dt->format('d.m в H:i'));
-        }
-
-        return array('online' => false, 'action' => false, 'text' => 'не в сети');
-    }
-
-    public function getDialogsProperty(): array
-    {
-        $me = (int) auth()->id();
-        $q = trim(mb_strtolower($this->search));
-
-        $staffUsers = User::where('id', '!=', $me)
-            ->whereDoesntHave('roles', fn ($r) => $r->where('name', 'client'))
+        $meId = (int) auth()->id();
+        return StaffChatGroup::query()
+            ->where(function ($q) use ($meId) {
+                $q->where('is_general', true)
+                  ->orWhereHas('members', fn ($m) => $m->where('users.id', $meId));
+            })
+            ->when($this->search !== '', fn ($q) => $q->where('name', 'LIKE', '%' . $this->search . '%'))
+            ->orderByDesc('is_general')
             ->orderBy('name')
             ->get();
+    }
 
-        $list = array();
-        foreach ($staffUsers as $u) {
-            if ($q !== '' && ! str_contains(mb_strtolower($u->name), $q)) {
-                continue;
-            }
-            $last = InternalMessage::where(function ($query) use ($me, $u) {
-                $query->where(fn ($q1) => $q1->where('sender_id', $me)->where('recipient_id', $u->id))
-                      ->orWhere(fn ($q2) => $q2->where('sender_id', $u->id)->where('recipient_id', $me));
-            })->latest('id')->first();
-
-            $unread = InternalMessage::where('sender_id', $u->id)
-                ->where('recipient_id', $me)
-                ->whereNull('read_at')
-                ->count();
-
-            $parts = preg_split('/\s+/u', trim($u->name));
-            $initials = mb_strtoupper(mb_substr($parts[0] ?? 'С', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
-
-            $act = Cache::get("chat_action_{$u->id}_{$me}");
-            $isOnline = Cache::has("user_online_{$u->id}");
-
-            $preview = $last?->attachment_path
-                ? ('📎 ' . ($last->attachment_name ?: 'Файл'))
-                : ($last?->body ?? 'Начните личный диалог...');
-
-            if ($act === 'uploading') {
-                $preview = 'отправляет файл...';
-            } elseif ($act === 'typing') {
-                $preview = 'печатает...';
-            }
-
-            $list[] = array(
-                'id' => $u->id,
-                'name' => $u->name,
-                'initials' => $initials,
-                'is_online' => $isOnline,
-                'is_action' => (bool) $act,
-                'last_text' => $preview,
-                'last_time' => $last?->created_at?->format('H:i') ?? '',
-                'unread' => $unread,
-            );
-        }
-
-        return $list;
+    public function getUsersProperty()
+    {
+        $meId = (int) auth()->id();
+        return User::query()
+            ->where('id', '!=', $meId)
+            ->when($this->search !== '', fn ($q) => $q->where('name', 'LIKE', '%' . $this->search . '%'))
+            ->orderBy('name')
+            ->get();
     }
 
     public function getMessagesProperty()
     {
-        $this->markAsRead();
-        $me = auth()->id();
-        $query = InternalMessage::with(array('sender:id,name', 'order:id,number'));
+        $meId = (int) auth()->id();
 
-        if ($this->selectedUserId === null) {
-            $query->whereNull('recipient_id');
-        } else {
-            $peer = $this->selectedUserId;
-            $query->where(function ($q) use ($me, $peer) {
-                $q->where(fn ($q1) => $q1->where('sender_id', $me)->where('recipient_id', $peer))
-                  ->orWhere(fn ($q2) => $q2->where('sender_id', $peer)->where('recipient_id', $me));
-            });
+        if ($this->chatMode === 'group' && $this->selectedGroupId) {
+            return StaffChatMessage::with('sender')
+                ->where('group_id', $this->selectedGroupId)
+                ->orderBy('id')
+                ->limit(150)
+                ->get();
         }
 
-        return $query->latest('id')->limit(80)->get()->reverse()->values();
-    }
-
-    public function toggleReaction(int $messageId, string $emoji): void
-    {
-        $me = (int) auth()->id();
-        $msg = InternalMessage::find($messageId);
-        if (! $msg || ! $me) {
-            return;
+        if ($this->chatMode === 'direct' && $this->selectedUserId) {
+            $peerId = (int) $this->selectedUserId;
+            return StaffChatMessage::with('sender')
+                ->whereNull('group_id')
+                ->where(function ($q) use ($meId, $peerId) {
+                    $q->where(fn ($a) => $a->where('sender_id', $meId)->where('recipient_id', $peerId))
+                      ->orWhere(fn ($b) => $b->where('sender_id', $peerId)->where('recipient_id', $meId));
+                })
+                ->orderBy('id')
+                ->limit(150)
+                ->get();
         }
 
-        $reactions = is_array($msg->reactions) ? $msg->reactions : array();
-        $users = $reactions[$emoji] ?? array();
-
-        if (in_array($me, $users, true)) {
-            $users = array_values(array_filter($users, fn ($id) => (int) $id !== $me));
-        } else {
-            $users[] = $me;
-        }
-
-        if (empty($users)) {
-            unset($reactions[$emoji]);
-        } else {
-            $reactions[$emoji] = $users;
-        }
-
-        $msg->update(array('reactions' => $reactions));
-    }
-
-    public function getMentionUsersProperty(): array
-    {
-        return User::whereDoesntHave('roles', fn ($r) => $r->where('name', 'client'))
-            ->orderBy('name')
-            ->pluck('name')
-            ->toArray();
-    }
-
-    public function getOrdersProperty(): array
-    {
-        return Order::latest('id')->limit(30)->pluck('number', 'id')->toArray();
+        return collect();
     }
 }

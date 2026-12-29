@@ -12,8 +12,8 @@ class TrackUserPresence
     public function handle(Request $request, Closure $next): Response
     {
         if ($user = $request->user()) {
-            Cache::put("user_online_{$user->id}", true, now()->addSeconds(25));
-            Cache::forever("user_last_seen_{$user->id}", now()->timestamp);
+            if (! Cache::has("user_online_throttle_{$user->id}")) { Cache::put("user_online_throttle_{$user->id}", 1, 20); Cache::put("user_online_{$user->id}", true, now()->addSeconds(25));
+            Cache::forever("user_last_seen_{$user->id}", now()->timestamp); }
         }
 
         return $next($request);

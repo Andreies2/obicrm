@@ -4,6 +4,7 @@ namespace Modules\Core\Services;
 
 use App\Filament\Pages\Dashboard;
 use Filament\Navigation\NavigationBuilder;
+use Illuminate\Support\Facades\Cache;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Modules\AiAgents\Filament\Resources\AiAgentResource;
@@ -26,6 +27,7 @@ use Modules\Telematics\Filament\Resources\GlonasssoftClientResource;
 use Modules\Counterparties\Filament\Resources\OwnCompanyResource;
 use Modules\Documents\Filament\Resources\DocumentResource;
 use Modules\Fleet\Filament\Pages\FleetMapPage;
+use Modules\Fleet\Filament\Resources\DriverCardResource;
 use Modules\Fleet\Filament\Resources\VehicleResource;
 use Modules\Orders\Filament\Resources\OrderResource;
 use Modules\Orders\Filament\Resources\UserServiceBonusResource;
@@ -44,6 +46,7 @@ class MenuBuilderService
             'Контрагенты ГЛОНАССSoft' => ['url' => fn () => GlonasssoftClientResource::getUrl(), 'icon' => 'heroicon-o-globe-alt', 'active' => fn () => request()->routeIs('filament.admin.resources.glonasssoft-clients.*')],
             'Контрагенты' => ['url' => fn () => CompanyResource::getUrl(), 'icon' => 'heroicon-o-building-office-2', 'active' => fn () => request()->routeIs('filament.admin.resources.companies.*')],
             'Наши организации' => ['url' => fn () => OwnCompanyResource::getUrl(), 'icon' => 'heroicon-o-briefcase', 'active' => fn () => request()->routeIs('filament.admin.resources.own-companies.*')],
+            'Карты' => ['url' => fn () => DriverCardResource::getUrl(), 'icon' => 'heroicon-o-identification', 'active' => fn () => request()->routeIs('filament.admin.resources.driver-cards.*')],
             'Транспортные средства' => ['url' => fn () => VehicleResource::getUrl(), 'icon' => 'heroicon-o-truck', 'active' => fn () => request()->routeIs('filament.admin.resources.vehicles.*')],
             'Карта автопарка' => ['url' => fn () => FleetMapPage::getUrl(), 'icon' => 'heroicon-o-map-pin', 'active' => fn () => request()->routeIs('filament.admin.pages.fleet-map-page')],
             'Склады' => ['url' => fn () => WarehouseResource::getUrl(), 'icon' => 'heroicon-o-building-storefront', 'active' => fn () => request()->routeIs('filament.admin.resources.warehouses.*')],
