@@ -7,7 +7,9 @@ use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Modules\Core\Models\SystemSetting;
+use Modules\Core\Services\SystemUpdateService;
 
 class AdministrationPage extends Page
 {
@@ -19,6 +21,8 @@ class AdministrationPage extends Page
     protected static ?int $navigationSort = 1;
 
     protected static string $view = 'core::filament.pages.administration';
+
+    
 
     public static function defaultMenuItems(): array
     {
@@ -54,7 +58,46 @@ class AdministrationPage extends Page
 
     protected function getHeaderActions(): array
     {
+        $status = Cache::get('obicrm_update_check_status', array());
+        $hasUpdate = (bool) ($status['has_update'] ?? false);
+
         return [
+            Action::make('check_updates')
+                ->label('Проверить обновления')
+                ->icon('heroicon-o-arrow-path')
+                ->color('info')
+                ->size('sm')
+                ->action(function () {
+                    $res = SystemUpdateService::checkUpdates();
+                    Notification::make()
+                        ->title($res['has_update'] ? 'Найдено новое обновление!' : 'Проверка завершена')
+                        ->body($res['message'])
+                        ->{$res['ok'] ? ($res['has_update'] ? 'warning' : 'success') : 'danger'}()
+                        ->persistent()
+                        ->send();
+                    return redirect(static::getUrl());
+                }),
+
+            Action::make('install_update')
+                ->label('Скачать и установить обновление')
+                ->icon('heroicon-o-cloud-arrow-down')
+                ->color('success')
+                ->size('sm')
+                ->visible($hasUpdate)
+                ->requiresConfirmation()
+                ->modalHeading('Скачать и установить обновление ObiCRM?')
+                ->modalDescription('Система автоматически создаст резервную копию базы данных, загрузит изменения из GitHub, выполнит миграции и обновит кэш.')
+                ->action(function () {
+                    $res = SystemUpdateService::installUpdate();
+                    Notification::make()
+                        ->title($res['ok'] ? 'Обновление установлено' : 'Ошибка обновления')
+                        ->body($res['message'])
+                        ->{$res['ok'] ? 'success' : 'danger'}()
+                        ->persistent()
+                        ->send();
+                    return redirect(static::getUrl());
+                }),
+
             Action::make('system_settings')
                 ->label('Настройки системы и интерфейса')
                 ->icon('heroicon-o-adjustments-horizontal')
@@ -163,7 +206,7 @@ class AdministrationPage extends Page
                 ->label('Очистить кэш')
                 ->icon('heroicon-o-sparkles')
                 ->color('warning')
-                ->action(function (): void {
+                ->action(function () {
                     Artisan::call('optimize:clear');
                     Notification::make()->title('Кэш сервера успешно очищен')->success()->send();
                 }),
@@ -173,7 +216,7 @@ class AdministrationPage extends Page
                 ->icon('heroicon-o-arrow-path')
                 ->color('primary')
                 ->requiresConfirmation()
-                ->action(function (): void {
+                ->action(function () {
                     Artisan::call('shield:generate', ['--all' => true, '--panel' => 'admin']);
                     Artisan::call('optimize:clear');
                     Notification::make()->title('Права доступа и кэш перестроены')->success()->send();

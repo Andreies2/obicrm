@@ -1,4 +1,30 @@
 <x-filament-panels::page>
+    @php
+        $localVer = \Modules\Core\Services\SystemUpdateService::getLocalVersion();
+        $updStatus = \Illuminate\Support\Facades\Cache::get('obicrm_update_check_status');
+    @endphp
+    <div class="mb-5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <div class="text-sm font-bold text-gray-900 dark:text-white">
+                Версия ObiCRM: <span class="font-mono text-primary-600">{{ $localVer['short_hash'] }}</span>
+                @if (! empty($localVer['date']))
+                    <span class="text-xs font-normal text-gray-500">({{ $localVer['date'] }})</span>
+                @endif
+            </div>
+            <div class="text-xs text-gray-500 mt-0.5">
+                @if ($updStatus)
+                    {{ $updStatus['message'] }} (проверено: {{ $updStatus['checked_at'] ?? '' }})
+                @else
+                    {{ $localVer['message'] }} — нажмите «Проверить обновления» вверху справа.
+                @endif
+            </div>
+        </div>
+        @if (! empty($updStatus['has_update']))
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                Доступна версия {{ $updStatus['remote']['short_hash'] ?? '' }}
+            </span>
+        @endif
+    </div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {{-- Блок 1: Система и интерфейс --}}
         <x-filament::section>
